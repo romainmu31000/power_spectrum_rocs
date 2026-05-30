@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -P y89
+#PBS -q normal
+#PBS -l ncpus=42
+#PBS -l mem=30GB
+#PBS -l walltime=24:00:00
+#PBS -l wd
+#PBS -lstorage=scratch/y89+gdata/y89
+
+# Load modules, always specify version number.
+module load python3/3.9.2
+module load openmpi/4.0.2
+
+# Either update your PYTHONPATH variable if some packages are
+# installed under your non-HOME directory or activate your virtual
+# environment if some packages are installed under the virtual
+# environment.
+
+# Set number of OMP threads
+export OMP_NUM_THREADS=$PBS_NCPUS
+
+# Must include `#PBS -l storage=scratch/ab12+gdata/yz98` if the job
+# needs access to `/scratch/ab12/` and `/g/data/yz98/`. Details on:
+# https://opus.nci.org.au/display/Help/PBS+Directives+Explained
+
+# Run Python applications
+mpirun -np $PBS_NCPUS python3 get_1D_stellar_model.py > $PBS_JOBID.log
+

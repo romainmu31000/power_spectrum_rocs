@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -P y89
+#PBS -q express
+#PBS -l ncpus=8
+#PBS -l mem=32GB
+#PBS -l walltime=24:00:00
+#PBS -l wd
+#PBS -lstorage=scratch/y89+gdata/y89
+
+
+export OMP_NUM_THREADS=$PBS_NCPUS
+
+cd photos
+export recent_ph=$(ls -t | head -n1)
+cd ..
+ 
+export x=re
+export logfile=log.mesa_cont
+
+time ./$x $recent_ph > $logfile

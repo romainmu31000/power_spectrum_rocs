@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -P y89
+#PBS -q normal
+#PBS -l ncpus=48
+#PBS -l mem=16GB
+#PBS -l walltime=24:00:00
+#PBS -l wd
+#PBS -lstorage=scratch/y89+gdata/y89
+
+# Load modules, always specify version number.
+module load python3/3.9.2
+module load openmpi/4.0.2
+export WORKSPACE="/g/data/y89/rm1634"
+export GYRE_DIR=$WORKSPACE/code_folder_test/gyre-9.0
+#export MESA_DIR=/g/data/y89/yz1465/mesa/mesa-r10000
+export MESASDK_ROOT=/g/data/y89/rm1634/mesasdk_old
+#export MESASDK_ROOT=/g/data1a/y89/yz1465/mesa/mesasdk
+source $MESASDK_ROOT/bin/mesasdk_init.sh
+export MESA_DIR=/g/data/y89/rm1634/code_folder_test/mesa-r10000
+export OMP_NUM_THREADS=8
+export PATH=$PATH:$MESA_DIR/scripts/shmesa
+module load python3/3.9.2
+module load  intel-mkl/2020.3.304
+source $MESASDK_ROOT/bin/mesasdk_init.sh
+# Either update your PYTHONPATH variable if some packages are
+# installed under your non-HOME directory or activate your virtual
+# environment if some packages are installed under the virtual
+# environment.
+
+# Set number of OMP threads
+export OMP_NUM_THREADS=$PBS_NCPUS
+cd /g/data/y89/rm1634/code_folder_test/useful_code_not_to_be_pushed/
+# Must include `#PBS -l storage=scratch/ab12+gdata/yz98` if the job
+# needs access to `/scratch/ab12/` and `/g/data/yz98/`. Details on:
+# https://opus.nci.org.au/display/Help/PBS+Directives+Explained
+
+# Run Python applications
+mpirun -np $PBS_NCPUS python3 test_full_run_1_snapshot.py > $PBS_JOBID.log

@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -P y89
+#PBS -q normal
+#PBS -l ncpus=240
+#PBS -l mem=800GB
+#PBS -l walltime=48:00:00
+#PBS -l wd
+#PBS -l jobfs=10GB
+#PBS -lstorage=scratch/y89+gdata/y89
+
+# Load modules
+module load python3/3.9.2
+module load openmpi/4.0.2
+module load intel-mkl/2020.3.304
+
+# Environment setup
+export WORKSPACE="/g/data/y89/rm1634"
+export GYRE_DIR=$WORKSPACE/code_folder_test/gyre-9.0
+export MESASDK_ROOT=/g/data/y89/rm1634/mesasdk_old
+source $MESASDK_ROOT/bin/mesasdk_init.sh
+export MESA_DIR=/g/data/y89/rm1634/code_folder_test/mesa-r10000
+export PATH=$PATH:$MESA_DIR/scripts/shmesa
+export OMP_NUM_THREADS=8
+
+# Copy code to local node storage to avoid NFS reliability issues
+cp -r /g/data/y89/rm1634/code_folder_test/useful_code_not_to_be_pushed $PBS_JOBFS/
+export PYTHONPATH=$PBS_JOBFS/useful_code_not_to_be_pushed:$PYTHONPATH
+cd $PBS_JOBFS/useful_code_not_to_be_pushed
+
+
+mpirun -np $PBS_NCPUS python3 -c "import sys; sys.path.insert(0, '$PBS_JOBFS/useful_code_not_to_be_pushed'); from analyse_file import analyse_file; analyse_file("t40g25m30_new","05","/g/data/y89/rm1634/stagger_grid_sample/stagger-grid/t40g25m30_new/v05","/g/data/y89/rm1634/code_folder_test/folder_stagger_analysis","/g/data/y89/rm1634/code_folder_test/saved_data","/g/data/y89/rm1634/code_folder_test/useful_code_not_to_be_pushed/amdl_test_run","/g/data/y89/rm1634/code_folder_test/mesa-r10000/star/test_suite/t40g25m30_ss400/best_model.fgong","/g/data/y89/rm1634/code_folder_test/useful_code_not_to_be_pushed/gyre_sample","/g/data/y89/rm1634/stagger_grid_sample/stagger-grid/t40g25m30_new/v05/t40g25m30_new05.msh")" > $PBS_JOBID.log
